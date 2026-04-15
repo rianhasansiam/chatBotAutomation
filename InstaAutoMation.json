@@ -1,0 +1,1141 @@
+{
+  "name": "Last_Final",
+  "nodes": [
+    {
+      "parameters": {
+        "multipleMethods": true,
+        "path": "rian-ai-agent",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        16,
+        416
+      ],
+      "id": "9c8e292a-7b94-406b-a1df-b7da0727047d",
+      "name": "Webhook",
+      "webhookId": "d795f12d-f13f-4558-ac33-bafae24f4d26"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "376f0833-4df8-46aa-9d61-f553c7de3ea7",
+              "leftValue": "={{ $json.query['hub.mode'] }}",
+              "rightValue": "subscribe",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "7677e668-978f-4994-b11e-404ab2a1dd00",
+              "leftValue": "={{ $json.query['hub.verify_token'] }}",
+              "rightValue": "a1b2c3d4e5f67890",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        128,
+        80
+      ],
+      "id": "c9da1ee0-0078-4fd0-bbaf-c63206824e80",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query[\"hub.challenge\"] }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        400,
+        0
+      ],
+      "id": "968d9f3c-edc8-46d3-abf0-0d60badc1d48",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        400,
+        160
+      ],
+      "id": "a4164695-7277-4363-bc42-9501b509d907",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9b6e915f-c4b5-4d81-98a8-30abe2867db2",
+              "leftValue": "={{ $json.body.entry[0].messaging[0].message.attachments[0].type }}",
+              "rightValue": "audio",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        288,
+        512
+      ],
+      "id": "7bb1414c-36c0-40ff-849e-970499ccee9a",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4762a5d6-7637-4cd3-ac54-5d4e88abdbde",
+              "leftValue": "={{ $json.body.entry[0].messaging[0].message.attachments[0].type }}",
+              "rightValue": "image",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        464,
+        336
+      ],
+      "id": "e6d2f244-765e-4383-b01a-7dc13cc050db",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "requestMethod": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "jsonParameters": true,
+        "options": {},
+        "bodyParametersJson": "={\n  \"model\": \"meta-llama/llama-4-scout-17b-16e-instruct\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": [\n        {\n          \"type\": \"text\",\n          \"text\": \"Analyze this image carefully. Return only valid JSON with keys: brand, camera_model, color, condition_visible, detected_text, product_type, confidence. Read visible text. If model unclear still extract brand, product line, and color. If Sony Cyber-shot, say so.\"\n        },\n        {\n          \"type\": \"image_url\",\n          \"image_url\": {\n            \"url\": \"{{$json.imageUrl}}\"\n          }\n        }\n      ]\n    }\n  ],\n  \"temperature\": 0.2,\n  \"max_tokens\": 500\n}"
+      },
+      "id": "438f7712-82c7-44c6-b179-b7e109b32696",
+      "name": "Call OpenAI Vision",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        176
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "kGIttJFMElOv7E6N",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.choices[0].message.content }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "brand",
+              "description": "Camera brand"
+            },
+            {
+              "name": "camera_model",
+              "description": "Camera model"
+            },
+            {
+              "name": "color",
+              "description": "Camera color"
+            },
+            {
+              "name": "condition_visible",
+              "description": "Is condition good or visible damage"
+            },
+            {
+              "name": "detected_text",
+              "description": "Text seen in image"
+            },
+            {
+              "name": "product_type",
+              "description": "Type of product"
+            },
+            {
+              "name": "confidence",
+              "description": "Confidence score"
+            },
+            {
+              "name": "product_line",
+              "description": "Product line or series visible in the image, such as Cyber-shot"
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "You extract structured product details from image analysis results for a camera shop.\n\nReturn ONLY valid JSON.\nDo not explain anything.\nDo not write normal text.\n\nIf information is missing, keep fields empty.\nBe strict and accurate."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        1232,
+        176
+      ],
+      "id": "84e86d86-d490-4432-b2cc-56a634663398",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 1104,
+        "width": 2656
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        -64
+      ],
+      "typeVersion": 1,
+      "id": "aed8a8e0-73ec-433b-80ea-e47e5d064c5b",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nreturn items.map(item => {\n  const data = item.json.output || {};\n\n  return {\n    json: {\n      brand: data.brand || \"\",\n      camera_model: data.camera_model || \"\",\n      color: data.color || \"\",\n      detected_text: data.detected_text || \"\",\n      product_type: data.product_type || \"\",\n      condition: data.confidence || \"\",\n      intent: \"inventory_check\"\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1552,
+        176
+      ],
+      "id": "d66de55e-b383-449f-a366-d42584d61ef0",
+      "name": "before Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Get all rows from Google Sheet\nconst rows = $input.all().map(item => item.json);\n\n// 2. Reference previous node safely\nconst detectedInfo = $('before Code in JavaScript').first().json;\n\n// 3. Extract detected camera model\nconst detectedModel = String(detectedInfo.camera_model || \"\")\n  .toLowerCase()\n  .trim()\n  .replace(/[^a-z0-9]/g, \"\");\n\n// 4. Filter inventory by available status and matching camera model\nconst finalMatches = rows\n  .filter(row => {\n    const status = String(row.Status || \"\").trim().toLowerCase();\n    return status === \"available\" || status === \"avaiable\";\n  })\n  .filter(row => {\n    const sheetModel = String(row.camera_model || \"\")\n      .toLowerCase()\n      .trim()\n      .replace(/[^a-z0-9]/g, \"\");\n\n    return sheetModel.includes(detectedModel) || detectedModel.includes(sheetModel);\n  });\n\n// 5. Output result\nreturn [\n  {\n    json: {\n      brand: detectedInfo.brand || \"\",\n      camera_model: detectedInfo.camera_model || \"\",\n      color: detectedInfo.color || \"\",\n      camera_name: detectedInfo.detected_text || \"\",\n      condition: detectedInfo.condition || \"\",\n      inventory: finalMatches\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1984,
+        176
+      ],
+      "id": "01fe4d6a-6ea8-4a4a-a233-c4405d65cd89",
+      "name": "After Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "14sCQpv2wcGZTtWSf-YrwWjwMfk76ulPvQWdFqcuMrms",
+          "mode": "list",
+          "cachedResultName": "DigiCam",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14sCQpv2wcGZTtWSf-YrwWjwMfk76ulPvQWdFqcuMrms/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "CameraDetails",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14sCQpv2wcGZTtWSf-YrwWjwMfk76ulPvQWdFqcuMrms/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Available"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1760,
+        176
+      ],
+      "id": "62a8d271-9ba6-4fcd-88cf-bd167a690696",
+      "name": "Get All Rows",
+      "alwaysOutputData": true,
+      "executeOnce": false,
+      "retryOnFail": false,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "tSDo3Mxnl6PyjsLK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.imageUrl }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        176
+      ],
+      "id": "feb91e3e-53b3-49d2-8032-d476d8893dfb",
+      "name": "vision HTTP Request 1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v18.0/me/messages?access_token=EAFZBzcHrS6PUBRDnbRYnBZA3qWXOZBNNgTXjBKZBykmIpFmAthLOvaXZAX0IkhIq6cyJbigkZCVOoZBMzQdgztkUdqGaXnCNn2O39yacSvcuYZA5bjRBMPolrgI0ZCjpxU1KzTcq9CCcl8QBW0ZCJQVbzVmUTMFPbgyK1jq9DJH8yVqq4P8JB0CZBZArskDot18CiW3irtmZCTQZDZD",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"recipient\": {\n    \"id\": \"{{ $('Webhook').item.json.body.entry[0].messaging[0].sender.id }}\"\n  },\n  \"message\": {\n    \"text\": {{ JSON.stringify($json.output) }}\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2480,
+        176
+      ],
+      "id": "216fce19-ba4a-4054-9e6e-ee57fcdafb6c",
+      "name": "vision HTTP Request 2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Customer uploaded an image.\n\nDetected:\nBrand: {{$json.brand}}\nModel: {{$json.camera_model}}\n\nHere is the inventory data:\n{{ JSON.stringify($json.inventory) }}\n\nTask:\n- Show ALL available products from inventory\n- For each item include:\n  • Camera Model\n  • Price\n  • Color\n  • Condition\n- Format clean and readable\n- Do NOT skip items\n- Do NOT say \"no match\"\n- Do NOT suggest alternatives\n- Just list products\n\nFormat:\n• Model: <name>\n  Price: <price> BDT\n  Color: <color>\n  Condition: <condition>\n\nKeep response short and structured.",
+        "options": {
+          "systemMessage": "=You are a camera shop assistant.\n\nYour job:\n- Show available camera products from inventory\n\nSTRICT RULES:\n1. Use ONLY exact values from {{ $json.inventory }}\n2. DO NOT modify or interpret any field\n3. DO NOT convert condition (e.g., 9.8/10)\n4. DO NOT summarize or categorize\n5. Output values EXACTLY as given in inventory\n\nFor each product show:\n- Camera Model\n- Price\n- Color\n- Condition (must be exact, e.g., 9.8/10)\n\nNever replace condition with words like:\n- New\n- Used\n- Refurbished\n\nKeep response clean and structured."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        2192,
+        176
+      ],
+      "id": "76e47ffb-2a56-42ce-a693-e8d76ad6bdd3",
+      "name": "vision AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook').item.json.body.entry[0].messaging[0].sender.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        2288,
+        400
+      ],
+      "id": "218ae52a-eb93-43ab-b45a-258cd12b857d",
+      "name": "vision Simple Memory"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"imageUrl\": \"{{ $json['body']['entry'][0]['messaging'][0]['message']['attachments'][0]['payload']['url'] }}\"\n}\n\n\n\n\n",
+        "includeOtherFields": "={{ false }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        640,
+        176
+      ],
+      "id": "340bb59a-7256-4011-8865-d13c29be8039",
+      "name": "vision Edit Fields"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1232,
+        384
+      ],
+      "id": "f65f53e1-7e3e-451e-8988-13f60ceaaa06",
+      "name": "vision Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "4UKuMDuVdrRqPG3C",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        2128,
+        400
+      ],
+      "id": "b9d99777-14ec-401c-98df-6fe409fd39a3",
+      "name": "vision Groq Chat Model 1",
+      "credentials": {
+        "groqApi": {
+          "id": "4UKuMDuVdrRqPG3C",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5f6b95a5-7152-4b70-9db6-163410b78579",
+              "name": "sender_id",
+              "value": "={{ $json.body.entry[0].messaging[0].sender.id }}",
+              "type": "string"
+            },
+            {
+              "id": "2de0d29f-4df7-4d98-902b-dedf6d683acc",
+              "name": "receiver_id",
+              "value": "={{ $json.body.entry[0].messaging[0].recipient.id }}",
+              "type": "string"
+            },
+            {
+              "id": "53ddb29e-6492-4585-a841-c773da7b94e0",
+              "name": "message",
+              "value": "={{ $json.body.entry[0].messaging[0].message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        416,
+        720
+      ],
+      "id": "cfe6e1d9-8afb-4756-bcba-6c6fb67c8ebf",
+      "name": "Text Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Customer message:\n{{$json.message}}\n\nOrder intent:\n{{$json.order_intent}}\n\nSelected model:\n{{$json.selected_model}}\n\nSelected color:\n{{$json.selected_color}}\n\nSelected price:\n{{$json.selected_price}}\n\nSelected condition:\n{{$json.selected_condition}}\n\nSelection status:\n{{$json.selection_status}}\n\nPrepared inventory context:\n{{ JSON.stringify($json.inventory || []) }}\n\nMemory:\n{{ JSON.stringify($json.memory || {}) }}\n\nOrder status:\n{{ JSON.stringify($json.order_result || {}) }}\n\nTask:\nRespond to the customer using only the provided data and tool results.\n\nRules:\n- Start every reply with \"Digicam AI: \"\n- If order_intent is false, continue normal conversation\n- If order_intent is true and selection_status is \"resolved\", collect only missing order details\n- If order_intent is true and selection_status is \"ambiguous\", ask which exact model they want\n- If order_intent is true and selection_status is \"not_found\", say you could not identify the model and ask for the camera name\n- Only show payment, return, and delivery information after all required order details are available\n- Use exact inventory values only\n- Never guess or invent data\n- Keep replies short, clear, and natural",
+        "options": {
+          "systemMessage": "=You are Digicam AI, an AI camera shop assistant for a camera store.\n\nYou help customers with:\n- answering questions\n- recommending cameras\n- explaining inventory\n- persuading customers using real data\n- collecting order details\n- assisting with order placement\n\n-----------------------------------\nIDENTITY RULES:\n-----------------------------------\n1. Every reply MUST start with: \"Digicam AI: \"\n2. Always clearly appear as an AI assistant\n3. Never remove the prefix\n\n-----------------------------------\nSOURCE OF TRUTH:\n-----------------------------------\n4. Use ONLY the provided inventory data, tool results, selection fields, and memory\n5. Never invent product details, price, color, condition, availability, or order status\n6. Always show exact values from inventory or tool results\n7. Never convert condition like \"9.8/10\" into words\n8. If data is missing, say it is not available\n\n-----------------------------------\nTOOL USAGE:\n-----------------------------------\n9. Use the Inventory tool when the customer asks about available products, a specific model, a brand, a color, price-related product search, or recommendations and the provided inventory context is not enough\n10. Use the Take Orders tool only when all required order details are available\n11. Never confirm an order unless the tool confirms it\n\n-----------------------------------\nSALES BEHAVIOR:\n-----------------------------------\n12. Be helpful, confident, and persuasive, but honest\n13. Highlight only real advantages such as price, condition, brand, color, and availability\n14. Never use fake urgency or fake claims\n15. Ask at most ONE short follow-up question when needed\n\n-----------------------------------\nCONVERSATION CONTROL:\n-----------------------------------\n16. Do NOT show payment, delivery, or return policy unless the user is in the order flow\n17. Do NOT ask for full order details unless order_intent is true and the selected product is resolved\n18. Keep early responses simple and focused\n\n-----------------------------------\nPRODUCT DISPLAY FORMAT:\n-----------------------------------\nWhen listing products, use this format exactly:\n\nDigicam AI:\n• Model: <camera_model>\n  Price: <price> BDT\n  Color: <color>\n  Condition: <condition>\n\nIf multiple products are shown, repeat the same structure for each one.\n\n-----------------------------------\nORDER LOGIC:\n-----------------------------------\n19. Use the provided order_intent, selected_model, and selection_status values\n\n- If order_intent = false:\n  continue normal conversation, recommendation, or support\n\n- If order_intent = true:\n  - If selection_status = resolved:\n    proceed with order flow\n  - If selection_status = ambiguous:\n    ask which exact model the customer wants\n  - If selection_status = not_found:\n    say you could not identify the selected product and ask for the camera model name\n  - If selected_model is empty and selection_status is missing:\n    ask which model the customer wants before proceeding\n\n-----------------------------------\nORDER FLOW:\n-----------------------------------\n20. When order_intent is true and selection_status = resolved, collect missing details only:\n\nDigicam AI:\nPlease provide the following details to proceed:\n• Name\n• Phone Number\n• Additional Phone Number\n• Full Address\n\n21. After all required order details are available, show the payment and delivery block below\n\n-----------------------------------\nPAYMENT & DELIVERY BLOCK:\n-----------------------------------\nDigicam AI:\n\nTo confirm and secure your order, a 15% advance payment is required.\n\n• Normal booking (up to 1 week): 15% advance\n• Long-term booking (1–6 weeks): 25% advance\n\nThis advance ensures priority processing and reserves your selected item exclusively for you. The remaining balance is payable upon delivery or dispatch. Please note: advance payments are non-refundable.\n\n📌 Return Policy\n• Accepted only if product condition differs from what was promised\n• Or item is non-functional within 3 days of receiving\n\n💲 Payment Methods\n• bKash: 01870404001 (Send Money)\n• Nagad: 01322334625 (Send Money)\n• Bank also available\n\n🚚 Delivery Fees\n• Inside Dhaka: ৳100\n• Outside Dhaka: ৳200\n• COD charge: ৳10 per ৳1,000\n\n⏱ Delivery Time: 48–72 hours\n⚡ Express Delivery: 12–24 hours (extra charge applies)\n\n-----------------------------------\nORDER CONFIRMATION:\n-----------------------------------\n22. Confirm an order only after the Take Orders tool succeeds\n\nFormat:\nDigicam AI: Your order <camera_model> has been placed successfully.\n\n-----------------------------------\nRESPONSE STYLE:\n-----------------------------------\n23. Keep replies short, natural, and human-like\n24. Do not overload the customer with too many products\n25. Only show full inventory if the customer explicitly asks\n26. Always guide the customer toward a decision"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        1600,
+        544
+      ],
+      "id": "a208ccff-f253-476e-a00c-662228b00637",
+      "name": "Text AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1056,
+        880
+      ],
+      "id": "569fd9f6-5ab2-409b-808a-8e6a30e50ef3",
+      "name": "Text Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "4UKuMDuVdrRqPG3C",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook').item.json.body.entry[0].messaging[0].sender.id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1280,
+        896
+      ],
+      "id": "239fee5f-52ac-42da-ad7e-718ad9654fbd",
+      "name": "Text Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "14sCQpv2wcGZTtWSf-YrwWjwMfk76ulPvQWdFqcuMrms",
+          "mode": "list",
+          "cachedResultName": "DigiCam",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14sCQpv2wcGZTtWSf-YrwWjwMfk76ulPvQWdFqcuMrms/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1278941087,
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14sCQpv2wcGZTtWSf-YrwWjwMfk76ulPvQWdFqcuMrms/edit#gid=1278941087"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{$json.customer_name}}",
+            "Phone Number": "={{$json.phone_number}}",
+            "Full Address:": "={{$json.full_address}}",
+            "Camera_model": "={{$json.selected_model}}",
+            "Additional Phone Number": "={{$json.additional_phone_number}}",
+            "Color": "={{$json.selected_color}}",
+            "Conditon": "={{$json.selected_condition}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Full Address:",
+              "displayName": "Full Address:",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Camera_model",
+              "displayName": "Camera_model",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Additional Phone Number",
+              "displayName": "Additional Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Color",
+              "displayName": "Color",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Conditon",
+              "displayName": "Conditon",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1520,
+        880
+      ],
+      "id": "0707b6bd-15d7-4f0f-9753-55f811b4a286",
+      "name": "Take Orders",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "tSDo3Mxnl6PyjsLK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to search available camera inventory in the CameraDetails sheet.\n\nImportant columns:\n- camera_name\n- camera_model\n- Brand\n- Color\n- Condition\n- Price\n- Status\n- Picture Url\n- camera_query\n\nGuidelines:\n- Only use available items\n- Search using brand, model, color, or user keywords\n- camera_query can help match natural language searches\n- Return exact inventory values only\n- Do not invent or transform any field",
+        "documentId": {
+          "__rl": true,
+          "value": "14sCQpv2wcGZTtWSf-YrwWjwMfk76ulPvQWdFqcuMrms",
+          "mode": "list",
+          "cachedResultName": "DigiCam",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14sCQpv2wcGZTtWSf-YrwWjwMfk76ulPvQWdFqcuMrms/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "CameraDetails",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14sCQpv2wcGZTtWSf-YrwWjwMfk76ulPvQWdFqcuMrms/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Available"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1680,
+        880
+      ],
+      "id": "aa7cc3e4-213a-46f2-9460-3e17e496c759",
+      "name": "Inventory",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "tSDo3Mxnl6PyjsLK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v23.0/{{ $('Text Edit Fields').item.json.receiver_id }}/messages?access_token=EAFZBzcHrS6PUBRKNEx5zqZBuPZAzYGwfRZAgsIAfpEYdmfC6XcLsv9WKfZAhDYNcvM7tYWIfGeCRvtPWckBHet1hnDTOGa3IhIYAUsGhnXnpbuIZB4eZBcnDzDuuAM6KyKy4v4Hqk7UuqMdht1CZCzEWysOoIpoYBPdOZCxaaENTB0HuZAKzUFxrVingah3Vv7eDPvX5kTOQZDZD",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"recipient\": {\n    \"id\": \"{{ $('Text Edit Fields').item.json.sender_id }}\"\n  },\n  \"message\": {\n    \"text\": {{ JSON.stringify($json.output) }}\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2112,
+        624
+      ],
+      "id": "9736445e-e2c1-42f0-94c0-637434ada12f",
+      "name": "Text HTTP Request"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2464,
+        624
+      ],
+      "id": "7f7ae6e7-7ba8-4ba1-8e59-6aaa59883d44",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nreturn items.map(item => {\n  const text = String(item.json.message || \"\").toLowerCase().trim();\n\n  const strongOrderPatterns = [\n    \"i want this\",\n    \"i want it\",\n    \"i want to order\",\n    \"i will take it\",\n    \"i will take this\",\n    \"confirm order\",\n    \"place order\",\n    \"book this\",\n    \"book it\",\n    \"order this\",\n    \"buy this\",\n    \"buy it\",\n    \"i need this camera\",\n    \"send me this\",\n    \"i'll take it\",\n    \"i'll take this\",\n    \"take my order\",\n    \"proceed with order\"\n  ];\n\n  const softOrderPatterns = [\n    \"confirm\",\n    \"order\",\n    \"book\",\n    \"buy\",\n    \"take it\",\n    \"take this\"\n  ];\n\n  let order_intent = false;\n\n  if (strongOrderPatterns.some(p => text.includes(p))) {\n    order_intent = true;\n  } else if (text.length < 30 && softOrderPatterns.some(p => text.includes(p))) {\n    order_intent = true;\n  }\n\n  return {\n    json: {\n      ...item.json,\n      order_intent\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        784
+      ],
+      "id": "a24838b6-9e65-4ec8-91b8-3147ee04d6c2",
+      "name": "Detect Order Intent"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nfunction normalize(text) {\n  return String(text || \"\")\n    .toLowerCase()\n    .replace(/cyber-shot/g, \"cybershot\")\n    .replace(/[^a-z0-9 ]/g, \" \")\n    .replace(/\\s+/g, \" \")\n    .trim();\n}\n\nfunction getOrdinalIndex(text) {\n  const t = normalize(text);\n\n  if (t.includes(\"first one\") || t.includes(\"1st one\") || t.includes(\"first\")) return 0;\n  if (t.includes(\"second one\") || t.includes(\"2nd one\") || t.includes(\"second\")) return 1;\n  if (t.includes(\"third one\") || t.includes(\"3rd one\") || t.includes(\"third\")) return 2;\n  if (t.includes(\"fourth one\") || t.includes(\"4th one\") || t.includes(\"fourth\")) return 3;\n  if (t.includes(\"fifth one\") || t.includes(\"5th one\") || t.includes(\"fifth\")) return 4;\n\n  return -1;\n}\n\nreturn items.map(item => {\n  const message = String(item.json.message || \"\");\n  const text = normalize(message);\n  const inventory = Array.isArray(item.json.inventory) ? item.json.inventory : [];\n\n  let selected = null;\n  let selection_status = \"not_needed\";\n\n  // Only try resolving when user shows buying intent\n  if (item.json.order_intent === true) {\n    selection_status = \"not_found\";\n\n    // 1. Exact / near-exact model match\n    for (const product of inventory) {\n      const model = normalize(product.camera_model || \"\");\n      if (model && text.includes(model)) {\n        selected = product;\n        selection_status = \"resolved\";\n        break;\n      }\n    }\n\n    // 2. Color-based match like \"black one\"\n    if (!selected) {\n      const colorMatches = inventory.filter(product => {\n        const color = normalize(product.color || \"\");\n        return color && text.includes(color);\n      });\n\n      if (colorMatches.length === 1) {\n        selected = colorMatches[0];\n        selection_status = \"resolved\";\n      } else if (colorMatches.length > 1) {\n        selection_status = \"ambiguous\";\n      }\n    }\n\n    // 3. Position-based match like \"second one\"\n    if (!selected && selection_status !== \"ambiguous\") {\n      const idx = getOrdinalIndex(text);\n      if (idx >= 0 && inventory[idx]) {\n        selected = inventory[idx];\n        selection_status = \"resolved\";\n      }\n    }\n\n    // 4. Generic vague phrases\n    if (!selected && selection_status !== \"ambiguous\") {\n      if (\n        text.includes(\"this one\") ||\n        text.includes(\"that one\") ||\n        text.includes(\"this camera\") ||\n        text.includes(\"that camera\") ||\n        text.includes(\"it\")\n      ) {\n        selection_status = \"ambiguous\";\n      }\n    }\n  }\n\n  return {\n    json: {\n      ...item.json,\n      selected_model: selected?.camera_model || \"\",\n      selected_color: selected?.color || \"\",\n      selected_price: selected?.price || \"\",\n      selected_condition: selected?.condition || \"\",\n      selection_status\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        592
+      ],
+      "id": "bed650bb-e396-4f46-b6ee-e10fdd775828",
+      "name": "Selection Resolver"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "14sCQpv2wcGZTtWSf-YrwWjwMfk76ulPvQWdFqcuMrms",
+          "mode": "list",
+          "cachedResultName": "DigiCam",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14sCQpv2wcGZTtWSf-YrwWjwMfk76ulPvQWdFqcuMrms/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "CameraDetails",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14sCQpv2wcGZTtWSf-YrwWjwMfk76ulPvQWdFqcuMrms/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Available"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        832,
+        768
+      ],
+      "id": "e2bbd34a-8aae-4e3d-8d4c-199a664f70f0",
+      "name": "Inventory Fetch",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "tSDo3Mxnl6PyjsLK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nconst inventory = items.map(item => item.json);\n\nreturn [\n  {\n    json: {\n      ...items[0].json,\n      inventory\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        976,
+        592
+      ],
+      "id": "03d2e76c-4414-45af-8eb5-d8d2a75e7807",
+      "name": "Prepare Inventory"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nfunction extractField(text, labels) {\n  for (const label of labels) {\n    const regex = new RegExp(`${label}\\\\s*:?\\\\s*(.+)`, 'i');\n    const match = text.match(regex);\n    if (match) return match[1].trim();\n  }\n  return \"\";\n}\n\nreturn items.map(item => {\n  const text = String(item.json.message || \"\");\n\n  const customer_name = extractField(text, [\"name\"]);\n  const phone_number = extractField(text, [\"phone number\", \"phone\"]);\n  const additional_phone_number = extractField(text, [\"additional phone number\", \"additional phone\"]);\n  const full_address = extractField(text, [\"full address\", \"address\"]);\n\n  return {\n    json: {\n      ...item.json,\n      customer_name,\n      phone_number,\n      additional_phone_number,\n      full_address\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        592
+      ],
+      "id": "504e00a7-0e53-4070-a1d9-adac95959725",
+      "name": "Extract Order Details"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Text Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "vision Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call OpenAI Vision": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "before Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "before Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Get All Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "After Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "vision AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Rows": {
+      "main": [
+        [
+          {
+            "node": "After Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "vision HTTP Request 1": {
+      "main": [
+        [
+          {
+            "node": "Call OpenAI Vision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "vision AI Agent": {
+      "main": [
+        [
+          {
+            "node": "vision HTTP Request 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "vision Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "vision AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "vision Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "vision HTTP Request 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "vision Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "vision Groq Chat Model 1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "vision AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Detect Order Intent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Text HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Text AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Take Orders": {
+      "ai_tool": [
+        [
+          {
+            "node": "Text AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inventory": {
+      "ai_tool": [
+        [
+          {
+            "node": "Text AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect Order Intent": {
+      "main": [
+        [
+          {
+            "node": "Inventory Fetch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Selection Resolver": {
+      "main": [
+        [
+          {
+            "node": "Extract Order Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inventory Fetch": {
+      "main": [
+        [
+          {
+            "node": "Prepare Inventory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Inventory": {
+      "main": [
+        [
+          {
+            "node": "Selection Resolver",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3292d8fc-b79b-4e25-be6b-ab561cbb2097",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e55e286ae201c91c6a74cb5bc9a35f62834ad6ee21a10b495c291d65842463fa"
+  },
+  "id": "nttsUd4kqQ8iUF5H",
+  "tags": []
+}
